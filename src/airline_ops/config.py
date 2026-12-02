@@ -5,8 +5,8 @@ locally (unit tests, synthetic data), on Databricks via the Asset Bundle,
 and in CI without code changes.
 """
 
-from dataclasses import dataclass, field
 import os
+from dataclasses import dataclass, field
 
 
 @dataclass

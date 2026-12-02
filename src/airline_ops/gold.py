@@ -189,9 +189,10 @@ def build_gold(spark: SparkSession, config: LakehouseConfig) -> dict[str, DataFr
     silver = read_table(spark, config.silver)
     fact = fact_flights(silver)
 
+    fact_backed = {"fact_flights", "agg_carrier_daily", "agg_route_monthly"}
     built: dict[str, DataFrame] = {}
     for name, builder in GOLD_TABLES.items():
-        source = fact if name in ("fact_flights", "agg_carrier_daily", "agg_route_monthly") else silver
+        source = fact if name in fact_backed else silver
         df = builder(source)
         write_table(df, config.gold_table_path(name), mode="overwrite")
         built[name] = df

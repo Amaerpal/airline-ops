@@ -19,7 +19,9 @@ def read_csv(spark: SparkSession, path: str, schema) -> DataFrame:
     )
 
 
-def write_table(df: DataFrame, path: str, mode: str = "overwrite", partition_by: list[str] | None = None) -> None:
+def write_table(
+    df: DataFrame, path: str, mode: str = "overwrite", partition_by: list[str] | None = None
+) -> None:
     """Write a dataset to a lakehouse path.
 
     Parquet is used as the portable on-disk format; on Databricks the same
