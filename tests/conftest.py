@@ -7,6 +7,11 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from pyspark.sql import SparkSession  # noqa: E402
+from pyspark.sql.types import StructType  # noqa: E402
+
+from airline_ops.schemas import AUDIT_SCHEMA, BRONZE_SCHEMA  # noqa: E402
+
+BRONZE_ROW_SCHEMA = StructType(BRONZE_SCHEMA.fields + AUDIT_SCHEMA.fields)
 
 
 @pytest.fixture(scope="session")
@@ -91,7 +96,7 @@ def make_flight(
         "source_file": "synthetic.csv",
     }
     row.update(overrides)
-    return spark.createDataFrame([row])
+    return spark.createDataFrame([row], schema=BRONZE_ROW_SCHEMA)
 
 
 @pytest.fixture()

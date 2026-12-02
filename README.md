@@ -62,7 +62,7 @@ flights arriving 15+ minutes late.
 
 ```bash
 pip install -e ".[dev]"
-pytest                 # 12 tests, runs on a local Spark session
+pytest                 # 20 tests, runs on a local Spark session
 ruff check src tests   # lint
 python -m airline_ops.synthetic --out data/landing --seed 42   # sample CSVs
 ```
