@@ -1,0 +1,51 @@
+# Databricks Asset Bundle: airline-ops-pipeline job.
+# Deploy: databricks bundle deploy -t dev
+# Run:    databricks bundle run -t dev airline_ops_pipeline
+
+bundle:
+  name: airline-ops-lakehouse
+
+variables:
+  lakehouse_root:
+    description: Root path of the lakehouse (UC volume or ADLS mount)
+    default: /Volumes/main/airline_ops/lakehouse
+  landing_path:
+    description: Landing folder holding BTS-shaped CSVs
+    default: /Volumes/main/airline_ops/landing
+
+resources:
+  jobs:
+    airline_ops_pipeline:
+      name: airline-ops-pipeline
+      tasks:
+        - task_key: bronze_ingest
+          notebook_task:
+            notebook_path: ../notebooks/01_bronze_ingest.py
+            base_parameters:
+              lakehouse_root: ${var.lakehouse_root}
+              landing_path: ${var.landing_path}
+        - task_key: silver_cleanse
+          depends_on: [{ task_key: bronze_ingest }]
+          notebook_task:
+            notebook_path: ../notebooks/02_silver_cleanse.py
+            base_parameters:
+              lakehouse_root: ${var.lakehouse_root}
+        - task_key: gold_metrics
+          depends_on: [{ task_key: silver_cleanse }]
+          notebook_task:
+            notebook_path: ../notebooks/03_gold_metrics.py
+            base_parameters:
+              lakehouse_root: ${var.lakehouse_root}
+        - task_key: data_quality
+          depends_on: [{ task_key: gold_metrics }]
+          notebook_task:
+            notebook_path: ../notebooks/04_data_quality.py
+            base_parameters:
+              lakehouse_root: ${var.lakehouse_root}
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
