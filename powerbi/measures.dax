@@ -1,0 +1,55 @@
+-- Core measures. Rates follow the metric contract in model.md:
+-- the on-time denominator is operated flights with a known arrival
+-- outcome; cancellations and diversions are separate measures.
+
+Scheduled Flights =
+SUM ( 'agg_carrier_daily'[scheduled_flights] )
+
+Operated Flights =
+SUM ( 'agg_carrier_daily'[operated_flights] )
+
+Cancelled Flights =
+SUM ( 'agg_carrier_daily'[cancelled_flights] )
+
+Diverted Flights =
+SUM ( 'agg_carrier_daily'[diverted_flights] )
+
+On-Time Eligible Flights =
+SUM ( 'agg_carrier_daily'[on_time_eligible_flights] )
+
+On-Time Flights =
+SUM ( 'agg_carrier_daily'[on_time_flights] )
+
+On-Time Rate =
+DIVIDE ( [On-Time Flights], [On-Time Eligible Flights] )
+
+Cancellation Rate =
+DIVIDE ( [Cancelled Flights], [Scheduled Flights] )
+
+Diversion Rate =
+DIVIDE ( [Diverted Flights], [Scheduled Flights] )
+
+Avg Departure Delay (min) =
+DIVIDE (
+    SUMX ( 'agg_carrier_daily', 'agg_carrier_daily'[avg_dep_delay_min] * 'agg_carrier_daily'[operated_flights] ),
+    [Operated Flights]
+)
+
+Avg Arrival Delay (min) =
+DIVIDE (
+    SUMX ( 'agg_carrier_daily', 'agg_carrier_daily'[avg_arr_delay_min] * 'agg_carrier_daily'[on_time_eligible_flights] ),
+    [On-Time Eligible Flights]
+)
+
+Total Delay Minutes =
+SUM ( 'agg_carrier_daily'[carrier_delay_min] )
+    + SUM ( 'agg_carrier_daily'[weather_delay_min] )
+    + SUM ( 'agg_carrier_daily'[nas_delay_min] )
+    + SUM ( 'agg_carrier_daily'[security_delay_min] )
+    + SUM ( 'agg_carrier_daily'[late_aircraft_delay_min] )
+
+Carrier Delay Share =
+DIVIDE ( SUM ( 'agg_carrier_daily'[carrier_delay_min] ), [Total Delay Minutes] )
+
+Weather Delay Share =
+DIVIDE ( SUM ( 'agg_carrier_daily'[weather_delay_min] ), [Total Delay Minutes] )
