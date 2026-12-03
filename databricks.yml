@@ -3,7 +3,7 @@
 # Run:    databricks bundle run -t dev airline_ops_pipeline
 
 bundle:
-  name: airline-ops-lakehouse
+  name: airline-ops
 
 variables:
   lakehouse_root:
